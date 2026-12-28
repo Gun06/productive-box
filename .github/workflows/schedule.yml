@@ -3,8 +3,12 @@ on:
   push:
     branches:
       - master
+  workflow_dispatch:
   schedule:
     - cron: "0 0 * * *"
+permissions:
+  actions: write
+
 jobs:
   update-gist:
     runs-on: ubuntu-latest
@@ -15,3 +19,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
           GIST_ID: ${{ secrets.GIST_ID }}
           TIMEZONE: Asia/Seoul
+
+      # 60일간 커밋이 없으면 예약 실행이 꺼져서 매번 다시 켜 둠
+      - name: Keep schedule enabled
+        if: always()
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/schedule.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
